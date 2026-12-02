@@ -3,15 +3,13 @@ FUNC :main
     PUSH 0
     LOCAL :i :i32
     STORE
-    PUSH "before\n"
-    PRINTF 0
+    INSPECT "before\n"
     LOOP
       COND
         PUSH true
       BODY
         LOCAL :i
-        PUSH "got %d\n"
-        PRINTF 1
+        INSPECT "got {}\n"
         PUSH 4
         LOCAL :i
         BINARY :more_eq
@@ -26,7 +24,6 @@ FUNC :main
         LOCAL :i
         STORE
     ENDLOOP
-    PUSH "after\n"
-    PRINTF 0
+    INSPECT "after\n"
 ENDFUNC
 

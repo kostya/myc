@@ -5,10 +5,8 @@ FUNC :main
       THEN
         GOTO :skip
     ENDIF
-    PUSH "not printed\n"
-    PRINTF 0
+    INSPECT "not printed\n"
     LABEL :skip
-    PUSH "done\n"
-    PRINTF 0
+    INSPECT "done\n"
 ENDFUNC
 

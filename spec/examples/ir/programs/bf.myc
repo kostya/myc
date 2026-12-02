@@ -423,7 +423,8 @@ FUNC :tape_print
     CALL :tape_get
     AS :i32
     PUSH :%c
-    PRINTF 1
+    CALL :printf 1
+    STACK :drop
 ENDFUNC
 
 FUNC :tape_set

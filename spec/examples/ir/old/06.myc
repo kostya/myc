@@ -6,19 +6,14 @@ FUNC :main
     PUSH 11
     LOCAL :var
     BINARY :eq
-    PUSH "Before check\n"
-    PRINTF 0
+    INSPECT "Before check\n"
     IF
       THEN
-        PUSH "Got IF branch\n"
-        PRINTF 0
+        INSPECT "Got IF branch\n"
       ELSE
-        PUSH "Got ELSE branch\n"
-        PRINTF 0
+        INSPECT "Got ELSE branch\n"
     ENDIF
-    PUSH "Escape IF ELSE\n"
-    PRINTF 0
-    PUSH "Finish builder\n"
-    PRINTF 0
+    INSPECT "Escape IF ELSE\n"
+    INSPECT "Finish builder\n"
 ENDFUNC
 

@@ -40,7 +40,6 @@ FUNC :main
     PUSH 15
     CALL :Create_tuple
     CALL :get_tuple_sum
-    PUSH "result %d\n"
-    PRINTF 1
+    INSPECT "result {}\n"
 ENDFUNC
 

@@ -35,11 +35,9 @@ FUNC :main
   BODY
     PUSH 10
     CALL :bla
-    PUSH "Get value1 %d\n"
-    PRINTF 1
+    INSPECT "Get value1 {}\n"
     PUSH 11
     CALL :bla
-    PUSH "Get value2 %d\n"
-    PRINTF 1
+    INSPECT "Get value2 {}\n"
 ENDFUNC
 

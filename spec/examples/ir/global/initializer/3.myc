@@ -5,8 +5,7 @@ ENDGLOBAL
 
 FUNC :hello
   BODY
-    PUSH "Hello\n"
-    PRINTF 0
+    INSPECT "Hello\n"
 ENDFUNC
 
 FUNC :main

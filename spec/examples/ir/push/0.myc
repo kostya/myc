@@ -1,7 +1,6 @@
 FUNC :main
   BODY
     PUSH :kostya
-    PUSH "Hello %s from myc\n"
-    PRINTF 1
+    INSPECT "Hello {} from myc\n"
 ENDFUNC
 

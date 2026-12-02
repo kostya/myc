@@ -25,8 +25,7 @@ FUNC :main
     PUSH 25
     LOCAL :__s0_f
     INVOKE
-    PUSH "tmp = %d\n"
-    PRINTF 1
+    INSPECT "tmp = {}\n"
     PUSH 0
     RET
 ENDFUNC

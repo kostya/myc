@@ -1,12 +1,9 @@
 FUNC :main
   BODY
-    PUSH "before\n"
-    PRINTF 0
+    INSPECT "before\n"
     GOTO :end
-    PUSH "skipped\n"
-    PRINTF 0
+    INSPECT "skipped\n"
     LABEL :end
-    PUSH "after\n"
-    PRINTF 0
+    INSPECT "after\n"
 ENDFUNC
 

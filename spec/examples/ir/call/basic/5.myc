@@ -3,8 +3,7 @@ FUNC :print_arg
     TYPE :ptr<u8>
   BODY
     PARAM 0
-    PUSH "arg: %s\n"
-    PRINTF 1
+    INSPECT "arg: {}\n"
 ENDFUNC
 
 FUNC :main

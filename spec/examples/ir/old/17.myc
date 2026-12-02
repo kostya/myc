@@ -51,14 +51,12 @@ FUNC :main
     STORE
     LOCAL :bla
     CALL :bla_get_a
-    PUSH "bla.a == %d\n"
-    PRINTF 1
+    INSPECT "bla.a == {}\n"
     PUSH 25
     LOCAL :bla
     CALL :bla_set_a
     LOCAL :bla
     CALL :bla_get_a
-    PUSH "bla.a == %d\n"
-    PRINTF 1
+    INSPECT "bla.a == {}\n"
 ENDFUNC
 

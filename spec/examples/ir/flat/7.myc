@@ -44,15 +44,13 @@ FUNC :main
     LOCAL :c
     FIELD 1
     STORE
-    PUSH "Before: "
-    PRINTF 0
+    INSPECT "Before: "
     LOCAL :c
     INSPECT
     LOCAL :c
     ADDR
     CALL :update_container
-    PUSH "After:  "
-    PRINTF 0
+    INSPECT "After:  "
     LOCAL :c
     INSPECT
 ENDFUNC

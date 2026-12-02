@@ -65,20 +65,17 @@ FUNC :main
     STORE
     LOCAL :bla
     CALL :bla_get_a
-    PUSH "bla0.a == %d\n"
-    PRINTF 1
+    INSPECT "bla0.a == {}\n"
     PUSH 1
     LOCAL :bla
     BINARY :add
     CALL :bla_get_a
-    PUSH "bla1.a == %d\n"
-    PRINTF 1
+    INSPECT "bla1.a == {}\n"
     PUSH 2
     LOCAL :bla
     BINARY :add
     CALL :bla_get_a
-    PUSH "bla2.a == %d\n"
-    PRINTF 1
+    INSPECT "bla2.a == {}\n"
     PUSH 25
     LOCAL :bla
     CALL :bla_set_a
@@ -94,19 +91,16 @@ FUNC :main
     CALL :bla_set_a
     LOCAL :bla
     CALL :bla_get_a
-    PUSH "bla0.a == %d\n"
-    PRINTF 1
+    INSPECT "bla0.a == {}\n"
     PUSH 1
     LOCAL :bla
     BINARY :add
     CALL :bla_get_a
-    PUSH "bla1.a == %d\n"
-    PRINTF 1
+    INSPECT "bla1.a == {}\n"
     PUSH 2
     LOCAL :bla
     BINARY :add
     CALL :bla_get_a
-    PUSH "bla2.a == %d\n"
-    PRINTF 1
+    INSPECT "bla2.a == {}\n"
 ENDFUNC
 

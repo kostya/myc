@@ -39,7 +39,6 @@ FUNC :main
   BODY
     PUSH 9
     CALL :fib
-    PUSH "Fib %d\n"
-    PRINTF 1
+    INSPECT "Fib {}\n"
 ENDFUNC
 

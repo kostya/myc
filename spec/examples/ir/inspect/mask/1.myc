@@ -1,0 +1,21 @@
+FUNC :main
+  BODY
+    PUSH 41
+    INSPECT
+    PUSH 42
+    INSPECT "val = {}\n"
+    PUSH 43
+    PUSH 1.5
+    INSPECT "vals = [{}, {}]\n"
+    PUSH 1.9
+    PUSH 44
+    CREATE "struct<i32, f64>"
+    INSPECT "val struct = {}\n"
+    PUSH 3
+    PUSH 2
+    PUSH 1
+    INSPECT "a: {}, "
+    INSPECT "b: {}, "
+    INSPECT "c: {}\n"
+ENDFUNC
+

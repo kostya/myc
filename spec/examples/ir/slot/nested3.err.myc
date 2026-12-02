@@ -8,14 +8,12 @@ FUNC :check
         PUSH 42
         SLOT :tmp
         SLOT :tmp
-        PUSH "left slot = %d\n"
-        PRINTF 1
+        INSPECT "left slot = {}\n"
       ELSE
         PUSH 32
         SLOT :tmp
         SLOT :tmp
-        PUSH "right slot = %d\n"
-        PRINTF 1
+        INSPECT "right slot = {}\n"
     ENDIF
 ENDFUNC
 

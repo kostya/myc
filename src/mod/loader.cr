@@ -195,8 +195,19 @@ class Myc::Mod::Loader
     when Opcode::Code::IF
       load_if(node, func_def)
     when Opcode::Code::INSPECT
-      expect_zero_values(node)
-      Opcode::Inspect.new.with_position(node)
+      mask = nil
+
+      if values = node.values
+        case values.size
+        when 1
+          mask = get_string_value(node, values.first)
+        when 0
+        else
+          raise error("#{node.code} expected 0 or 1 values", node)
+        end
+      end
+
+      Opcode::Inspect.new(mask: mask).with_position(node)
     when Opcode::Code::LOCAL
       values = node.values
       raise error("#{node.code} should have at least 1 value", node) unless values
@@ -225,8 +236,6 @@ class Myc::Mod::Loader
       Opcode::Next.new.with_position(node)
     when Opcode::Code::PARAM
       Opcode::Param.new(get_only_one_int_value(node).to_i32).with_position(node)
-    when Opcode::Code::PRINTF
-      Opcode::Printf.new(get_only_one_int_value(node).to_i32).with_position(node)
     when Opcode::Code::DEREF
       expect_zero_values(node)
       Opcode::Deref.new.with_position(node)

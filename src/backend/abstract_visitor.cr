@@ -86,11 +86,6 @@ abstract class Myc::Backend::AbstractVisitor
       @builder.inspect_type_fns[name]?.try(&.type_fn)
   end
 
-  def visit(op : Opcode::Printf)
-    visit Opcode::Call.new("printf", op.args_count)
-    visit Opcode::Stack.new(:drop)
-  end
-
   def visit(op : Opcode::Push)
     type = op.type
     value = op.value
@@ -196,33 +191,52 @@ abstract class Myc::Backend::AbstractVisitor
   end
 
   def visit(op : Opcode::Inspect)
-    depth = if op.internal
-              pop_rhs
-            end
+    if op.internal
+      depth = pop_rhs
 
-    arg = last
+      arg = last
 
-    f = if fname = builder.inspect_funcs[arg.type]?
-          fname
-        else
-          fname = generate_inspect_func_name(arg)
-          builder.inspect_funcs[arg.type] = fname
-          generate_inspect_func(op, arg.type, fname)
-          fname
-        end
+      f = if fname = builder.inspect_funcs[arg.type]?
+            fname
+          else
+            fname = generate_inspect_func_name(arg)
+            builder.inspect_funcs[arg.type] = fname
+            generate_inspect_func(op, arg.type, fname)
+            fname
+          end
 
-    visit Opcode::Addr.new
-    visit Opcode::As.new(mod.typer.voidp)
+      visit Opcode::Addr.new
+      visit Opcode::As.new(mod.typer.voidp)
 
-    if depth
       @stack << depth
       visit push(1_i64, mod.typer.i32)
       visit Opcode::Binary.new(:add)
+      visit Opcode::Stack.new(:swap2)
+      visit Opcode::Call.new(f)
     else
-      visit push(0_i64, mod.typer.i32)
+      if mask = op.mask
+        parts = mask.split("{}")
+
+        visit push(parts[0])
+        visit Opcode::Call.new("printf")
+        visit Opcode::Stack.new(:drop)
+
+        op.expect_arguments.times do |i|
+          visit push(0_i64, mod.typer.i32)
+          visit Opcode::Inspect.new(internal: true)
+
+          visit push(parts[i + 1])
+          visit Opcode::Call.new("printf")
+          visit Opcode::Stack.new(:drop)
+        end
+      else
+        visit push(0_i64, mod.typer.i32)
+        visit Opcode::Inspect.new(internal: true)
+        visit push("\n")
+        visit Opcode::Call.new("printf")
+        visit Opcode::Stack.new(:drop)
+      end
     end
-    visit Opcode::Stack.new(:swap2)
-    visit Opcode::Call.new(f)
   end
 
   private def generate_inspect_func_name(arg : Value) : String
@@ -237,13 +251,13 @@ abstract class Myc::Backend::AbstractVisitor
     fdef.body = Opcode::Seq.new
     body = fdef.body.not_nil!
 
-    body << push(5_i64, mod.typer.i32)
+    body << push(6_i64, mod.typer.i32)
     body << Opcode::Param.new(1)
     body << Opcode::Binary.new(:more)
 
     then_seq = Opcode::Seq.new
     then_seq << push("...")
-    then_seq << Opcode::Printf.new(0)
+    then_seq.add_printf(0)
     then_seq << Opcode::Ret.new
 
     body << Opcode::If.new(then_seq, Opcode::Seq.new)
@@ -258,27 +272,27 @@ abstract class Myc::Backend::AbstractVisitor
     when Type::IntType
       body << arg
       body << push(builder.layout.int_format(type))
-      body << Opcode::Printf.new(1)
+      body.add_printf(1)
     when Type::FloatType
       body << arg
       body << push(builder.layout.float_format(type))
-      body << Opcode::Printf.new(1)
+      body.add_printf(1)
     when Type::BoolType
       body << push("false")
       body << push("true")
       body << arg
       body << Opcode::Select.new
       body << push("%s")
-      body << Opcode::Printf.new(1)
+      body.add_printf(1)
     when Type::VoidType
       body << push("void")
-      body << Opcode::Printf.new(0)
+      body.add_printf(0)
     when Type::PtrType
       target_type = type.target_type
       if target_type.eq?(mod.typer.u8)
         body << arg
         body << push("\"%s\"")
-        body << Opcode::Printf.new(1)
+        body.add_printf(1)
       else
         case target_type
         when Type::StructType, Type::FlatType, Type::PtrType, Type::EnumType, Type::EnumVariantType
@@ -286,7 +300,7 @@ abstract class Myc::Backend::AbstractVisitor
           else_seq = Opcode::Seq.new
 
           body << push("ptr<#{target_type}>(")
-          body << Opcode::Printf.new(0)
+          body.add_printf(0)
 
           then_seq << arg
           then_seq << Opcode::As.new(type)
@@ -298,7 +312,7 @@ abstract class Myc::Backend::AbstractVisitor
           else_seq << arg
           else_seq << Opcode::As.new(ptr_int_type)
           else_seq << push(builder.layout.int_hex_format(ptr_int_type))
-          else_seq << Opcode::Printf.new(1)
+          else_seq.add_printf(1)
 
           body << Opcode::Param.new(0)
           body << Opcode::As.new(mod.typer.to_ptr(type))
@@ -309,32 +323,33 @@ abstract class Myc::Backend::AbstractVisitor
           body << Opcode::If.new(then_seq, else_seq)
 
           body << push(")")
-          body << Opcode::Printf.new(0)
+          body.add_printf(0)
         else
           ptr_int_type = builder.layout.ptr_as_int_type(mod.typer)
           body << arg
           body << Opcode::As.new(ptr_int_type)
           body << push("ptr<#{target_type}>(#{builder.layout.int_hex_format(ptr_int_type)})")
-          body << Opcode::Printf.new(1)
+          body.add_printf(1)
         end
       end
     when Type::Fn
       body << push("#{type.id_name}(?)")
-      body << Opcode::Printf.new(0)
+      body.add_printf(0)
     when Type::IndirectType
       body << push("indirect")
-      body << Opcode::Printf.new(0)
+
+      body.add_printf(0)
     when Type::VaListType
       body << push("valist")
-      body << Opcode::Printf.new(0)
+      body.add_printf(0)
     when Type::StructType
       body << push("#{type.id_name}(")
-      body << Opcode::Printf.new(0)
+      body.add_printf(0)
 
       type.data.each_with_index do |subtype, index|
         if index != 0
           body << push(", ")
-          body << Opcode::Printf.new(0)
+          body.add_printf(0)
         end
 
         body << arg
@@ -344,15 +359,15 @@ abstract class Myc::Backend::AbstractVisitor
       end
 
       body << push(")")
-      body << Opcode::Printf.new(0)
+      body.add_printf(0)
     when Type::EnumVariantType
       body << push("#{type.id_name}(")
-      body << Opcode::Printf.new(0)
+      body.add_printf(0)
 
       type.value_types.each_with_index do |subtype, index|
         if index != 0
           body << push(", ")
-          body << Opcode::Printf.new(0)
+          body.add_printf(0)
         end
         body << arg
         body << Opcode::Field.new(index + 1)
@@ -361,15 +376,15 @@ abstract class Myc::Backend::AbstractVisitor
       end
 
       body << push(")")
-      body << Opcode::Printf.new(0)
+      body.add_printf(0)
     when Type::FlatType
       body << push("#{type.id_name}(")
-      body << Opcode::Printf.new(0)
+      body.add_printf(0)
 
       type.elements_count.times do |index|
         if index != 0
           body << push(", ")
-          body << Opcode::Printf.new(0)
+          body.add_printf(0)
         end
         body << arg
         body << Opcode::Field.new(index.to_i32)
@@ -378,7 +393,7 @@ abstract class Myc::Backend::AbstractVisitor
       end
 
       body << push(")")
-      body << Opcode::Printf.new(0)
+      body.add_printf(0)
     when Type::EnumType
       if type.index_type
         cases_seq = Array(Opcode::Seq).new
@@ -399,7 +414,7 @@ abstract class Myc::Backend::AbstractVisitor
         else_seq << arg
         else_seq << Opcode::Field.new(0)
         else_seq << push("#{type}::Undef(%d)")
-        else_seq << Opcode::Printf.new(1)
+        else_seq.add_printf(1)
 
         body << arg
         body << Opcode::Field.new(0)
@@ -407,7 +422,7 @@ abstract class Myc::Backend::AbstractVisitor
         body << Opcode::Switch.new(cases_seq, tags_list, else_seq)
       else
         body << push("#{type}::Notag(")
-        body << Opcode::Printf.new(0)
+        body.add_printf(0)
 
         body << arg
         body << Opcode::Field.new(1)
@@ -416,19 +431,11 @@ abstract class Myc::Backend::AbstractVisitor
         body << Opcode::Inspect.new(internal: true)
 
         body << push(")")
-        body << Opcode::Printf.new(0)
+        body.add_printf(0)
       end
     else
       raise error("undefined for type: #{type}")
     end
-
-    body << Opcode::Param.new(1)
-    body << push(0_i64, mod.typer.i32)
-    body << Opcode::Binary.new(:eq)
-    then_seq = Opcode::Seq.new
-    then_seq << push("\n")
-    then_seq << Opcode::Printf.new(0)
-    body << Opcode::If.new(then_seq, Opcode::Seq.new)
 
     @builder.new_func(fdef, @header_mod).build
   end

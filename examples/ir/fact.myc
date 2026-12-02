@@ -27,7 +27,6 @@ FUNC :main
     STACK :dup
     CALL :fact
     STACK :swap2
-    PUSH "fact(%d) = %d\n"
-    PRINTF 2
+    INSPECT "fact({}) = {}\n"
 ENDFUNC
 

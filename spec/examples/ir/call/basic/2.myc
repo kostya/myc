@@ -3,8 +3,7 @@ FUNC :greet
     TYPE :ptr<u8>
   BODY
     PARAM 0
-    PUSH "%s!\n"
-    PRINTF 1
+    INSPECT "{}!\n"
 ENDFUNC
 
 FUNC :main

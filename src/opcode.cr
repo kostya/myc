@@ -20,7 +20,7 @@ class Myc::Opcode
     DEREF
     AS
     INSPECT
-    PRINTF
+
     MALLOC
     PARAM
     BINARY

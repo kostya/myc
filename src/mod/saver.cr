@@ -203,7 +203,7 @@ class Myc::Mod::Saver
            when Opcode::Field   then opcode(Opcode::Code::FIELD, op.index.to_i64)
            when Opcode::Global  then opcode(Opcode::Code::GLOBAL, op.name)
            when Opcode::If      then save_if(op, locals_saved)
-           when Opcode::Inspect then opcode(Opcode::Code::INSPECT)
+           when Opcode::Inspect then op.mask ? opcode(Opcode::Code::INSPECT, op.mask) : opcode(Opcode::Code::INSPECT)
            when Opcode::Local
              if locals_saved.includes?(op.name)
                opcode(Opcode::Code::LOCAL, op.name)
@@ -221,7 +221,6 @@ class Myc::Mod::Saver
            when Opcode::SizeOf then op.type ? opcode(Opcode::Code::SIZEOF, op.type.not_nil!.id_name) : opcode(Opcode::Code::SIZEOF)
            when Opcode::Next   then opcode(Opcode::Code::NEXT)
            when Opcode::Param  then opcode(Opcode::Code::PARAM, op.index.to_i64)
-           when Opcode::Printf then opcode(Opcode::Code::PRINTF, op.args_count.to_i64)
            when Opcode::Deref  then opcode(Opcode::Code::DEREF)
            when Opcode::Push   then op.type ? opcode(Opcode::Code::PUSH, op.value, op.type.not_nil!.id_name) : opcode(Opcode::Code::PUSH, op.value)
            when Opcode::Ret    then opcode(Opcode::Code::RET)

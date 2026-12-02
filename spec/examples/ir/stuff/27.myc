@@ -40,22 +40,19 @@ FUNC :main
     FIELD 0
     SWITCH
       CASE 0
-        PUSH "Ok: "
-        PRINTF 0
+        INSPECT "Ok: "
         LOCAL :r
         FIELD 1
         AS :i32
         INSPECT
       CASE 1
-        PUSH "Err: "
-        PRINTF 0
+        INSPECT "Err: "
         LOCAL :r
         FIELD 1
         AS :f64
         INSPECT
       ELSE
-        PUSH :Unknown
-        PRINTF 0
+        INSPECT :Unknown
     ENDSWITCH
 ENDFUNC
 

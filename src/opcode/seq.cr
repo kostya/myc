@@ -37,4 +37,9 @@ class Myc::Opcode::Seq < Myc::Opcode
     @stack_balance = sb
     self
   end
+
+  def add_printf(args_count)
+    @list << Opcode::Call.new("printf", args_count)
+    @list << Opcode::Stack.new(:drop)
+  end
 end

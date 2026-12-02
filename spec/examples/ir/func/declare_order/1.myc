@@ -14,7 +14,6 @@ ENDFUNC
 FUNC :main
   BODY
     CALL :f
-    PUSH "f = %d\n"
-    PRINTF 1
+    INSPECT "f = {}\n"
 ENDFUNC
 

@@ -6,7 +6,7 @@
 
 * A simple DSL over LLVM/QBE/GM.
 * Your language AST -> mycIR -> [LLVM / QBE / GM / C] -> binary.
-* ~31 stack-based opcodes.
+* ~30 stack-based opcodes.
 * The whole IR spec fits within an hour of reading.
 * Compiles to native code via LLVM, QBE, GM or C. 
 * Fast compilation, "zero" overhead (I hope). 
@@ -40,8 +40,7 @@ FUNC :main
   BODY
     PUSH :MYC_BACKEND
     PUSH :MYC_FLAGS
-    PUSH "Hello from (myc)MyCompiler (flags = %s, backend = %s)!\n"
-    PRINTF 2
+    INSPECT "Hello from (myc)MyCompiler (flags = {}, backend = {})!\n"
 ENDFUNC
 ```
 
@@ -55,7 +54,7 @@ This scatter plot shows the tradeoff between compile time and runtime. The ideal
 
 All opcodes [self documented](https://github.com/kostya/myc/tree/master/src/opcode). Also see [examples](https://github.com/kostya/myc/tree/master/examples).
 
-* 25 main opcodes: PUSH, LOCAL, STORE, CALL, PARAM, BINARY, UNARY, FIELD, DEREF, ADDR, AS, SELECT, MALLOC, CREATE, INSPECT, PRINTF, STACK, SIZEOF, TO, INVOKE, LABEL, GOTO, ALLOCA, SLOT, VA
+* 24 main opcodes: PUSH, LOCAL, STORE, CALL, PARAM, BINARY, UNARY, FIELD, DEREF, ADDR, AS, SELECT, MALLOC, CREATE, INSPECT, STACK, SIZEOF, TO, INVOKE, LABEL, GOTO, ALLOCA, SLOT, VA
 * 6 Control flow: IF/THEN/ELSE, LOOP/INIT/COND/BODY/STEP, SWITCH/CASE, BREAK, NEXT, RET.
 * Types: STRUCT, ENUM/VARIANT, FLAT + void, bool, i8..i64, u8..u64, f32, f64, ptr<T>, :indirect, :valist.
 
@@ -66,7 +65,7 @@ Requires [Crystal](https://crystal-lang.org) to compile the myc compiler.
 ### Quick Start (compile and run first program).
 
 ```sh
-echo 'FUNC main BODY PUSH "Hello myc\n" PRINTF 0 ENDFUNC' | crystal src/cli/llvm.cr r
+echo 'FUNC main BODY INPECT "Hello myc\n" ENDFUNC' | crystal src/cli/llvm.cr r
 ```
 
 ### Compile

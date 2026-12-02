@@ -13,14 +13,12 @@ FUNC :main
         STORE
         GOTO :cleanup
     ENDIF
-    PUSH "not found\n"
-    PRINTF 0
+    INSPECT "not found\n"
     LABEL :cleanup
     LOCAL :found
     IF
       THEN
-        PUSH "found\n"
-        PRINTF 0
+        INSPECT "found\n"
     ENDIF
 ENDFUNC
 

@@ -7,7 +7,6 @@ ENDGLOBAL
 FUNC :main
   BODY
     GLOBAL :g
-    PUSH "%d\n"
-    PRINTF 1
+    INSPECT "{}\n"
 ENDFUNC
 

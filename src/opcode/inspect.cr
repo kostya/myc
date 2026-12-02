@@ -21,9 +21,19 @@
 #   PUSH 1.5
 #   CREATE "struct<f64, bool>"
 #   INSPECT                      ; struct<f64, bool>(1.5, true)
+#
+#   PUSH 42
+#   PUSH 1.5
+#   INSPECT "value = ({}, {})\n"       ; use mask, pop 2 values
+
 class Myc::Opcode::Inspect < Myc::Opcode
+  getter expect_arguments : Int32 = 1
+  getter mask : String?
   getter internal : Bool
 
-  def initialize(@internal = false)
+  def initialize(@mask = nil, @internal = false)
+    if m = @mask
+      @expect_arguments = m.scan("{}").size
+    end
   end
 end

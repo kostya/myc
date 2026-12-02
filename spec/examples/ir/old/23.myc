@@ -77,7 +77,6 @@ FUNC :main
     BINARY :add
     DEREF
     CALL :get_tuple_sum
-    PUSH "result %d\n"
-    PRINTF 1
+    INSPECT "result {}\n"
 ENDFUNC
 

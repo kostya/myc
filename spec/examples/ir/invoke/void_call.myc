@@ -3,7 +3,7 @@ FUNC :greet
     TYPE :ptr<u8>
   BODY
     PARAM 0
-    PRINTF 0
+    INSPECT :{}
 ENDFUNC
 
 FUNC :main

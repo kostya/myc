@@ -24,8 +24,7 @@ FUNC :main
     BINARY :not_eq
     IF
       THEN
-        PUSH "no tmp\n"
-        PRINTF 0
+        INSPECT "no tmp\n"
     ENDIF
     ADDR :bla
     LOCAL :__s0_tmp
@@ -38,8 +37,7 @@ FUNC :main
         PUSH 25
         LOCAL :__s0_tmp
         INVOKE
-        PUSH "tmp = %d\n"
-        PRINTF 1
+        INSPECT "tmp = {}\n"
     ENDIF
     ADDR :bla
     AS :ptr<void>
@@ -57,8 +55,7 @@ FUNC :main
         PUSH 26
         LOCAL :__s0_tmp
         INVOKE
-        PUSH "tmp2 = %d\n"
-        PRINTF 1
+        INSPECT "tmp2 = {}\n"
     ENDIF
     PUSH 0
     RET

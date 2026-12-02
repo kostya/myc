@@ -19,16 +19,13 @@ FUNC :main
     ENDIF
     GOTO :default
     LABEL :one
-    PUSH "one\n"
-    PRINTF 0
+    INSPECT "one\n"
     GOTO :end
     LABEL :two
-    PUSH "two\n"
-    PRINTF 0
+    INSPECT "two\n"
     GOTO :end
     LABEL :default
-    PUSH "default\n"
-    PRINTF 0
+    INSPECT "default\n"
     GOTO :end
     LABEL :end
 ENDFUNC

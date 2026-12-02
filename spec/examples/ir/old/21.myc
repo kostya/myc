@@ -39,7 +39,6 @@ FUNC :main
     LOCAL :tuple
     DEREF
     FIELD 0
-    PUSH "tuple[%d, %d]\n"
-    PRINTF 2
+    INSPECT "tuple[{}, {}]\n"
 ENDFUNC
 

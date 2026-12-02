@@ -1,3 +1,6 @@
+## HEAD
+* [BREAKING CHANGE] remove opcode PRINTF, use INSPECT with mask instead
+
 ## 0.13.0 (22.11.2026)
 * mycc: improve codegen speed by emitting opcodes directly instead of text
 * [BREAKING CHANGE] LOOP opcode remove INIT section

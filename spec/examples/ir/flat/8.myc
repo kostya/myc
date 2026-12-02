@@ -8,6 +8,6 @@ FUNC :main
     GLOBAL :data
     ADDR
     AS :ptr<u8>
-    PRINTF 0
+    INSPECT :{}
 ENDFUNC
 

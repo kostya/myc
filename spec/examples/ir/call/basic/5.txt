@@ -1,1 +1,1 @@
-arg: test
+arg: "test"

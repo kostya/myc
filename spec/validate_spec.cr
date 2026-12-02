@@ -681,12 +681,10 @@ context "Validate" do
       IF
         THEN
           PUSH 1
-          PUSH "yes"
-          PRINTF 1
+          INSPECT "yes {}"
         ELSE
           PUSH 1
-          PUSH "no"
-          PRINTF 1
+          INSPECT "no {}"
       ENDIF
       LOCAL x :i32
       PUSH 0
@@ -698,8 +696,7 @@ context "Validate" do
           BINARY "less"
         BODY
           LOCAL x :i32
-          PUSH "iter %d\n"
-          PRINTF 1
+          INSPECT "iter {}\n"
         STEP
           PUSH 1
           LOCAL x :i32
@@ -709,14 +706,11 @@ context "Validate" do
       ENDLOOP
       SWITCH
         CASE 1
-          PUSH "zero"
-          PRINTF 1
+          INSPECT "zero"
         CASE 2
-          PUSH "one"
-          PRINTF 1
+          INSPECT "one"
         ELSE
-          PUSH "other"
-          PRINTF 1
+          INSPECT "other"
       ENDSWITCH
       RET
     ENDFUNC
@@ -767,12 +761,10 @@ context "Validate" do
         IF
           THEN
             PUSH 1
-            PUSH :yes
-            PRINTF 1
+            INSPECT "yes {}"
           ELSE
             PUSH 1
-            PUSH :no
-            PRINTF 1
+            INSPECT "no {}"
         ENDIF
         LOCAL :x :i32
         PUSH 0
@@ -784,8 +776,7 @@ context "Validate" do
             BINARY :less
           BODY
             LOCAL :x
-            PUSH "iter %d\n"
-            PRINTF 1
+            INSPECT "iter {}\n"
           STEP
             PUSH 1
             LOCAL :x
@@ -795,14 +786,11 @@ context "Validate" do
         ENDLOOP
         SWITCH
           CASE 1
-            PUSH :zero
-            PRINTF 1
+            INSPECT :zero
           CASE 2
-            PUSH :one
-            PRINTF 1
+            INSPECT :one
           ELSE
-            PUSH :other
-            PRINTF 1
+            INSPECT :other
         ENDSWITCH
         RET
     ENDFUNC
@@ -982,6 +970,23 @@ context "Validate" do
         VA :arg :i32
         VA :start
         VA :end
+    ENDFUNC
+    _____________________________res
+  end
+
+  it "inspect with mask" do
+    validate(<<-'_____________________________src').should eq <<-'_____________________________res'
+    FUNC :main BODY
+      PUSH 42 PUSH 1.5 INSPECT "{}, {}\n" PUSH "bla" INSPECT
+    ENDFUNC
+    _____________________________src
+    FUNC :main
+      BODY
+        PUSH 42
+        PUSH 1.5
+        INSPECT "{}, {}\n"
+        PUSH :bla
+        INSPECT
     ENDFUNC
     _____________________________res
   end
