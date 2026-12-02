@@ -8,7 +8,7 @@ on:
 
 env:
   QBE_SHA: "fab6d40620ac8e23fa42cc9b945688ca5edeb091"
-  CPPGM: "0.10.3"
+  CPPGM: "0.13.0"
   INDEX_C_SHA: "019ddd8f9c4b2cac7d0512ebbf78d5b28aff63f5"
 
 jobs:

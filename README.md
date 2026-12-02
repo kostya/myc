@@ -65,7 +65,7 @@ Requires [Crystal](https://crystal-lang.org) to compile the myc compiler.
 ### Quick Start (compile and run first program).
 
 ```sh
-echo 'FUNC main BODY INPECT "Hello myc\n" ENDFUNC' | crystal src/cli/llvm.cr r
+echo 'FUNC main BODY INSPECT "Hello myc\n" ENDFUNC' | crystal src/cli/llvm.cr r
 ```
 
 ### Compile
@@ -90,10 +90,10 @@ crystal build src/cli/qbe.cr --release -o myc-qbe
 # or the library given by the GM_LIBRARY env variable, only when GM is selected
 
 # on linux x86-64
-mkdir -p plugins/cppgm && wget -qO- https://github.com/vishvananda/cppgm/releases/download/v0.10.3/cppgm-v0.10.3-linux-x86_64.tar.gz | tar -xz -C plugins/cppgm --strip-components=1
+mkdir -p plugins/cppgm && wget -qO- https://github.com/vishvananda/cppgm/releases/download/v0.13.0/cppgm-v0.13.0-linux-x86_64.tar.gz | tar -xz -C plugins/cppgm --strip-components=1
 
 # on macos-arm64
-mkdir -p plugins/cppgm && wget -qO- https://github.com/vishvananda/cppgm/releases/download/v0.10.3/cppgm-v0.10.3-macos-arm64.tar.gz | tar -xz -C plugins/cppgm --strip-components=1
+mkdir -p plugins/cppgm && wget -qO- https://github.com/vishvananda/cppgm/releases/download/v0.13.0/cppgm-v0.13.0-macos-arm64.tar.gz | tar -xz -C plugins/cppgm --strip-components=1
 
 crystal build src/cli/gm.cr --release -o myc-gm
 # or link the library statically
