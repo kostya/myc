@@ -189,11 +189,7 @@ clang sieve.o -lm -o ./sieve
 
 ## Plugins/Extensions
 
-* [LLVM safepoints for moving garbage collectors](https://github.com/avant-lang/safepoints)
-
-## Languages Built on Myc
-
-* [Avant](https://github.com/avant-lang/avant) - Systems Programming Language
+* [LLVM safepoints for moving garbage collectors](https://github.com/kostya/safepoints)
 
 ## License
 
