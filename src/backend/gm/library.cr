@@ -231,16 +231,15 @@ module Myc::Backend::GM
         {% if flag?(:win32) %}
           raise "The GM library backend requires Linux or macOS"
         {% else %}
-          name = {% if flag?(:darwin) %} "libcppgm_lowir.dylib" {% else %} "libcppgm_lowir.so" {% end %}
+          name = {% if flag?(:darwin) %} "liburc_c_api.dylib" {% else %} "liburc_c_api.so" {% end %}
           paths = if configured = ENV["GM_LIBRARY"]?
                     [configured]
                   else
-                    candidates = [name]
+                    candidates = [File.join(PLUGIN_DIR, "lib", name)]
                     if executable = Process.executable_path
                       candidates << File.join(File.dirname(executable), name)
                     end
-                    candidates << File.expand_path("../../../plugins/cppgm/lib/#{name}", __DIR__)
-                    candidates
+                    candidates << name
                   end
           paths.each do |path|
             handle = LibC.dlopen(path, LibC::RTLD_NOW | LibC::RTLD_LOCAL)
@@ -248,7 +247,7 @@ module Myc::Backend::GM
           end
           detail = LibC.dlerror
           message = detail.null? ? "unknown loader error" : String.new(detail)
-          raise "Cannot load GM backend library (#{paths.join(", ")}): #{message}. Set GM_LIBRARY to its path."
+          raise "Cannot load urustc LowIR library (#{paths.join(", ")}): #{message}. Set GM_LIBRARY to its path."
         {% end %}
       end
 
@@ -257,7 +256,7 @@ module Myc::Backend::GM
           raise "The GM library backend requires Linux or macOS"
         {% else %}
           symbol = LibC.dlsym(handle, name)
-          raise "GM backend library is missing #{name}; install cppgm 0.9.2 or later (LowIR ABI v#{ABI_VERSION})" if symbol.null?
+          raise "Missing #{name} in GM backend library. Install urustc (LowIR ABI v#{ABI_VERSION})" if symbol.null?
           symbol
         {% end %}
       end

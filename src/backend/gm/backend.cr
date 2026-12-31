@@ -4,9 +4,9 @@ class Myc::Backend::GM::Backend < Myc::Backend::AbstractBackend
   end
 
   def self.version_string
-    "GM v#{NativeAPI.version}"
+    "GM (urustc v#{NativeAPI.version})"
   rescue
-    "GM (cppgm library not found)"
+    "GM (urustc library unavailable)"
   end
 
   def new_builder : AbstractBuilder
@@ -34,14 +34,14 @@ class Myc::Backend::GM::Backend < Myc::Backend::AbstractBackend
 
       opt_level = optimization_level
       if (opt_level > 0)
-        if (path = find_cppgm_path)
+        if (path = find_urc_path)
           tmp = new_tmp_path("myc", "lowir")
           Myc.measure("backend:dump") { builder.save(tmp) }
           Myc.measure("backend:dumpopt") do
             run_cmd(path, ["--target=#{builder.target.triple}", "-O#{opt_level}", "-S", "-emit-lowir", tmp, "-o", output])
           end
         else
-          STDERR.puts "Warning, cppgm not found, dump shown without cppgm optimizations".colorize(:yellow)
+          STDERR.puts "Warning: urc not found, showing unoptimized LowIR".colorize(:yellow)
           Myc.measure("backend:dump") { builder.save(output) }
         end
       else
@@ -76,14 +76,10 @@ class Myc::Backend::GM::Backend < Myc::Backend::AbstractBackend
     common_options.debug ? 0 : 1
   end
 
-  private def find_cppgm_path : String?
-    if path = Process.find_executable("cppgm")
-      return path
+  private def find_urc_path : String?
+    if configured = ENV["URC"]?
+      return Process.find_executable(configured)
     end
-
-    path = ENV["CPPGM"]? || File.join(File.dirname(__FILE__), "..", "..", "..", "plugins", "cppgm", "bin", "cppgm")
-    if File.file?(path)
-      return path
-    end
+    Process.find_executable(File.join(PLUGIN_DIR, "bin", "urc")) || Process.find_executable("urc")
   end
 end

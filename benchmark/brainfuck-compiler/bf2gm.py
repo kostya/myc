@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Brainfuck to LowIR (GM / cppgm-extended) translator.
+Brainfuck to LowIR (GM / urustc) translator.
 Usage: python3 bf2gm.py input.bf [output.lowir]
 
 python3 bf2gm.py mandel.bf mandel.lowir
-time ../../plugins/cppgm-extended/dev/cppgm++ -O3 -c mandel.lowir -o mandel.o
+time ../../plugins/urustc/bin/urc -O3 -c mandel.lowir -o mandel.o
 time cc mandel.o -o bin_bf_gm
 """
 
@@ -118,14 +118,14 @@ def compile_bf_to_gm(bf_code: str) -> str:
         elif cmd == ']':
             emit_loop_end()
 
-    body.append("    return void")
+    body.append("    return i32 0")
     body.append("}")
 
     decls.append("declare function @putchar(%c : i32) -> i32 [linkage=c, binding=strong]")
     decls.append("declare function @getchar() -> i32 [linkage=c, binding=strong]")
 
     function = []
-    function.append("function @main() -> void [role=entry, binding=strong] {")
+    function.append("function @main() -> i32 [role=entry, binding=strong] {")
     function.append("  slot $ptr : ptr")
     function.extend(body)
 
