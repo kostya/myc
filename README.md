@@ -94,13 +94,6 @@ crystal build src/cli/gm.cr --release -o myc-gm
 crystal build src/cli/gm.cr --release -Dgm_static --link-flags "$PWD/plugins/urustc/lib/liburc_c_api.a -ldl -lpthread -lm" -o myc-gm
 ```
 
-The installer downloads the [urustc release](https://github.com/urustc/urustc/releases)
-pinned in `install-urustc.sh` to `plugins/urustc`. Set `URUSTC_VERSION` to
-select another release. Only GM loads the shared library. For an existing
-installation, set `GM_LIBRARY` to the path of `liburc_c_api.so` (Linux) or
-`liburc_c_api.dylib` (macOS). Optimized IR dumps use `bin/urc` from the
-plugin or `urc` on `PATH`. Set `URC` to override the executable.
-
 ## Examples:
 
 ```sh

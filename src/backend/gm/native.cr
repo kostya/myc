@@ -1,7 +1,6 @@
 module Myc::Backend::GM
   PLUGIN_DIR = File.expand_path("../../../plugins/urustc", __DIR__)
 
-  # urustc keeps the cppgm_lowir_* C symbols. ABI 5 covers all four targets.
   ABI_VERSION = 5_u32
 
   NO_ID = UInt32::MAX
