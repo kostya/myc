@@ -1,5 +1,5 @@
 module Myc
-  VERSION = "0.13.0"
+  VERSION = "0.13.1"
   COMMIT  = {{ `git rev-parse --short HEAD 2>/dev/null || echo "unknown"`.chomp.stringify }}
   EXT     = ".myc"
 end

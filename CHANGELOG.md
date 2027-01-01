@@ -1,5 +1,8 @@
 ## HEAD
+
+## 0.13.1 (02.01.2027)
 * [BREAKING CHANGE] remove opcode PRINTF, use INSPECT with mask instead
+* GM backend internally swithed to [urustc](https://github.com/urustc/urustc)
 
 ## 0.13.0 (22.11.2026)
 * mycc: improve codegen speed by emitting opcodes directly instead of text

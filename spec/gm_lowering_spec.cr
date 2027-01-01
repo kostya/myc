@@ -53,17 +53,11 @@ if GM_ENABLED && GM_SPEC_BACKEND
     it "uses the Arm64 Mach-O target of LowIR ABI 5" do
       source = File.read(File.join(__DIR__, "examples/ir/flat/4.myc"))
       with_gm_source(source, "arm64-apple-darwin") do |backend, input, output|
-        if Myc::Backend::GM::NativeAPI.abi_version < 5
-          expect_raises(Exception, /target needs LowIR ABI v5/) do
-            backend.spec_compile_object(input, output)
-          end
-        else
-          backend.spec_compile_object(input, output)
-          File.read(output).to_slice[0, 8].to_a.should eq [0xcf_u8, 0xfa_u8, 0xed_u8, 0xfe_u8, 12_u8, 0_u8, 0_u8, 1_u8]
-          backend.spec_dump_lowir(input, output)
-          File.read(output).should start_with("target arm64_macos 1\n")
-          backend.spec_link_flags.should eq ["-arch", "arm64"]
-        end
+        backend.spec_compile_object(input, output)
+        File.read(output).to_slice[0, 8].to_a.should eq [0xcf_u8, 0xfa_u8, 0xed_u8, 0xfe_u8, 12_u8, 0_u8, 0_u8, 1_u8]
+        backend.spec_dump_lowir(input, output)
+        File.read(output).should start_with("target arm64_macos 1\n")
+        backend.spec_link_flags.should eq ["-arch", "arm64"]
       end
     end
 
@@ -212,7 +206,7 @@ if GM_ENABLED && GM_SPEC_BACKEND
       text.should match(/call f64 @sum\(3, %t\d+, %t\d+, %t\d+\) \[classes=1:sse_sse, classes=2:integer_none, classes=3:sse_sse\]/)
     end
 
-    it "keeps a noinline function out of cppgm's inliner" do
+    it "keeps a noinline function out of urustc's inliner" do
       text = gm_lowir(<<-MYC)
       FUNC :kept
         ATTRIBUTES

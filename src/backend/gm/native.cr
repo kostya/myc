@@ -1,6 +1,7 @@
 module Myc::Backend::GM
-  ABI_VERSION     = 4_u32
-  ARM_ABI_VERSION = 5_u32
+  PLUGIN_DIR = File.expand_path("../../../plugins/urustc", __DIR__)
+
+  ABI_VERSION = 5_u32
 
   NO_ID = UInt32::MAX
 
@@ -17,10 +18,6 @@ module Myc::Backend::GM
       when {Target::Arch::Arm64, Target::OS::Linux}   then AArch64Linux
       when {Target::Arch::Arm64, Target::OS::Darwin}  then AArch64MacOS
       end
-    end
-
-    def abi_version : UInt32
-      self == AArch64Linux || self == AArch64MacOS ? ARM_ABI_VERSION : ABI_VERSION
     end
 
     def triple : String
@@ -273,11 +270,10 @@ module Myc::Backend::GM
     getter pointer : LibGM::Module*
 
     def initialize(target : IRTarget)
-      abi = target.abi_version
-      @pointer = NativeAPI.create(abi, target)
+      @pointer = NativeAPI.create(ABI_VERSION, target)
       if @pointer.null?
-        raise "cannot create GM LowIR module for #{target}: this target needs LowIR ABI v#{abi}, " \
-              "cppgm #{NativeAPI.version} provides v#{NativeAPI.abi_version}"
+        raise "cannot create GM LowIR module for #{target}: expected LowIR ABI v#{ABI_VERSION}, " \
+              "urustc #{NativeAPI.version} provides v#{NativeAPI.abi_version}"
       end
     end
 

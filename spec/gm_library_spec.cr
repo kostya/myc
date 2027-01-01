@@ -2,10 +2,10 @@ require "./spec_helper"
 
 if GM_ENABLED && GM_SPEC_BACKEND
   describe "GM native library" do
-    it "states the ABI version this backend uses and its cppgm release" do
+    it "states the ABI version this backend uses and its urustc release" do
       Myc::Backend::GM::NativeAPI.abi_version.should be >= Myc::Backend::GM::ABI_VERSION
       Myc::Backend::GM::NativeAPI.version.should match(/\A\d+\.\d+\.\d+/)
-      Myc::Backend::GM::Backend.version_string.should eq "GM v#{Myc::Backend::GM::NativeAPI.version}"
+      Myc::Backend::GM::Backend.version_string.should eq "GM (urustc v#{Myc::Backend::GM::NativeAPI.version})"
     end
 
     it "owns independent modules and tolerates repeated close after GC" do

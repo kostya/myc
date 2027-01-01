@@ -2,7 +2,7 @@
 
 CC = ENV["CC"] || "cc"
 QBE = ENV["QBE"] || "../../plugins/qbe/qbe"
-GM = ENV["GM"] || "../../plugins/cppgm/bin/cppgm"
+GM = ENV["GM"] || ENV["URC"] || "../../plugins/urustc/bin/urc"
 MYC_LLVM = "../../myc-llvm"
 MYC_C = "../../myc-c"
 MYC_QBE = "../../myc-qbe"
@@ -75,9 +75,9 @@ CFG = {
 	},
 	"gm": {
 		"ir": "lowir",
-		"compiler": "cppgm",
+		"compiler": "urustc",
 		"src": "mandel.lowir",
-		"cmd": "bash -c '#{GM} -O3 -c mandel.lowir -o mandel_gm.o; cc mandel_gm.o -o ./bin_bf_gm'",
+		"cmd": "#{GM} -O3 -c mandel.lowir -o mandel_gm.o && #{CC} mandel_gm.o -o ./bin_bf_gm",
 		"run": "./bin_bf_gm",
 		"py": "python3 bf2gm.py mandel.bf mandel.lowir"
 	}, 

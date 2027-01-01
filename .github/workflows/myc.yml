@@ -8,7 +8,6 @@ on:
 
 env:
   QBE_SHA: "fab6d40620ac8e23fa42cc9b945688ca5edeb091"
-  CPPGM: "0.13.0"
   INDEX_C_SHA: "019ddd8f9c4b2cac7d0512ebbf78d5b28aff63f5"
 
 jobs:
@@ -83,28 +82,17 @@ jobs:
           git checkout ${{ env.QBE_SHA }}
           make
 
-      - name: Restore cppgm cache
-        if: contains(matrix.backend, 'gm')
-        id: cppgm-cache
+      - name: Restore urustc cache
+        if: matrix.backend == 'gm'
+        id: urustc-cache
         uses: actions/cache@v4
         with:
-          path: plugins/cppgm
-          key: cppgm-new-${{ runner.os }}-${{ env.CPPGM }}
+          path: plugins/urustc
+          key: urustc-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('install-urustc.sh') }}
 
-      - name: Download the cppgm release (skip if cached)
-        if: contains(matrix.backend, 'gm') && steps.cppgm-cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p plugins/cppgm
-
-          if [ "${{ runner.os }}" = "Linux" ]; then
-            ARCHIVE="cppgm-v${{ env.CPPGM }}-linux-x86_64.tar.gz"
-            URL="https://github.com/vishvananda/cppgm/releases/download/v${{ env.CPPGM }}/${ARCHIVE}"
-            wget -qO- "$URL" | tar -xz -C plugins/cppgm --strip-components=1
-          elif [ "${{ runner.os }}" = "macOS" ]; then
-            ARCHIVE="cppgm-v${{ env.CPPGM }}-macos-arm64.tar.gz"
-            URL="https://github.com/vishvananda/cppgm/releases/download/v${{ env.CPPGM }}/${ARCHIVE}"
-            curl -fsSL "$URL" | tar -xz -C plugins/cppgm --strip-components=1
-          fi
+      - name: Install urustc
+        if: matrix.backend == 'gm' && steps.urustc-cache.outputs.cache-hit != 'true'
+        run: ./install-urustc.sh
 
       - name: Restore INDEX-C cache
         id: index-c-cache
@@ -124,15 +112,32 @@ jobs:
         env:
           BACKEND: ${{ matrix.backend }}
           CC: ${{ matrix.cc }}
-          GM_LIBRARY: /not-installed/cppgm-lowir
+          GM_LIBRARY: /not-installed/liburc_c_api
         run: |
           if [ "${{ matrix.backend }}" = gm ]; then
-            gm_lib="$GITHUB_WORKSPACE/plugins/cppgm/lib/libcppgm_lowir.a"
-            crystal spec -Dgm_static --link-flags "$gm_lib -lstdc++ -pthread"
+            gm_lib="$GITHUB_WORKSPACE/plugins/urustc/lib/liburc_c_api.a"
+            crystal spec -Dgm_static --link-flags "$gm_lib -ldl -lpthread -lm"
           else
             crystal spec
           fi
       
+      - name: Check the shared urustc library and optimized GM dump
+        if: matrix.backend == 'gm'
+        run: |
+          crystal src/cli/mycc.cr --backend gm --version | grep -F "urustc v"
+          echo 'int main() { int x = 1 + 2; return x; }' > "$RUNNER_TEMP/gm-dump.c"
+          crystal src/cli/mycc.cr --backend gm d --final "$RUNNER_TEMP/gm-dump.c" | grep -F 'return i32 3'
+
+      - name: Run the LowIR benchmark on Hello World
+        if: matrix.backend == 'gm'
+        working-directory: benchmark/brainfuck-compiler
+        run: |
+          python3 bf2gm.py hello.bf "$RUNNER_TEMP/hello.lowir"
+          ../../plugins/urustc/bin/urc -O3 -c "$RUNNER_TEMP/hello.lowir" -o "$RUNNER_TEMP/hello.o"
+          cc "$RUNNER_TEMP/hello.o" -o "$RUNNER_TEMP/hello"
+          "$RUNNER_TEMP/hello" > "$RUNNER_TEMP/hello.out"
+          printf 'Hello World!\n' | cmp - "$RUNNER_TEMP/hello.out"
+
       - name: Fast test index.c compile and checksums
         env:
           CC: ${{ matrix.cc }}
