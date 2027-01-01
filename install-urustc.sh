@@ -2,7 +2,7 @@
 # Install the native LowIR library and driver used by the GM backend.
 set -eu
 
-version=${URUSTC_VERSION:-0.18.8}
+version=${URUSTC_VERSION:-0.19.0}
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64)  platform=linux-x86_64 ;;
   Linux-aarch64) platform=linux-aarch64 ;;
