@@ -19,7 +19,7 @@ curl -fsSL "$url/$archive" -o "$tmp/$archive"
 curl -fsSL "$url/SHA256SUMS" -o "$tmp/SHA256SUMS"
 (
   cd "$tmp"
-  awk -v file="$archive" '$2 == file' SHA256SUMS | shasum -a 256 -c -
+  awk -v file="$archive" '$2 == file' SHA256SUMS | sha256sum -c -
 )
 
 mkdir -p plugins/urustc
